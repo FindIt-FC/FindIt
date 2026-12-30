@@ -31,6 +31,13 @@
 <div class="sectionhead"><div><h2 id="listTitle">Recently found</h2><p>The latest reports from the campus.</p></div><button class="btn" onclick="openReport('Found')">＋ Add a report</button></div>
 <div class="filters"><input id="filterSearch" placeholder="Search items…" oninput="renderItems()"><select id="categoryFilter" onchange="renderItems()"><option value="">All categories</option><option>Electronics</option><option>ID Cards</option><option>Books & stationery</option><option>Bags & accessories</option><option>Clothing</option><option>Other</option></select><select id="statusFilter" onchange="renderItems()"><option value="">Lost & found</option><option>Found</option><option>Lost</option></select></div>
 <div class="grid" id="items"></div>
+  <div class="sectionhead" style="margin-top:30px">
+  <div>
+    <h2>My Reports</h2>
+    <p>Items you have reported.</p>
+  </div>
+</div>
+<div class="grid" id="myReportsList"></div>
 <div class="notice">Student project preview: reports are saved only in this browser on this device. Do not enter sensitive personal details. A shared college database and verified accounts still need to be connected before real campus use.</div>
 </div></section>
 </main>
@@ -201,6 +208,45 @@ updateUserStatus();
 }
 
 loadSharedItems();
+  async function loadMyReports() {
+  const box = document.getElementById("myReportsList");
+  if (!box) return;
+
+  const { data: { user } } = await finditDB.auth.getUser();
+
+  if (!user) {
+    box.innerHTML = "Please sign in to view your reports.";
+    return;
+  }
+
+  const { data, error } = await finditDB
+    .from("items")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Unable to load reports.";
+    return;
+  }
+
+  if (!data.length) {
+    box.textContent = "You haven't submitted any reports yet.";
+    return;
+  }
+
+  box.innerHTML = data.map(x => `
+    <article class="item">
+      <div class="itembody">
+        <span class="tag">${x.item_type.toUpperCase()}</span>
+        <h3>${esc(x.title)}</h3>
+        <p>${esc(x.description || "")}</p>
+        <div class="meta">${esc(x.category)} · ${esc(x.location)}</div>
+      </div>
+    </article>
+  `).join("");
+  }
+  loadMyReports();
   async function signOutUser() {
   const { error } = await finditDB.auth.signOut();
 
