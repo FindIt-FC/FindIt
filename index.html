@@ -38,6 +38,17 @@
   </div>
 </div>
 <div class="grid" id="myReportsList"></div>
+  <div id="adminClaimsSection" style="display:none;margin-top:35px">
+  <div class="sectionhead">
+    <div>
+      <h2>Admin Claims</h2>
+      <p>Review and manage student claims.</p>
+    </div>
+  </div>
+  <div id="adminClaimsList" class="grid">
+    <p>Loading claims...</p>
+  </div>
+  </div>
 <div class="notice">Student project preview: reports are saved only in this browser on this device. Do not enter sensitive personal details. A shared college database and verified accounts still need to be connected before real campus use.</div>
 </div></section>
 </main>
@@ -49,6 +60,11 @@
 <label>Where was it lost/found?<input id="itemPlace" required maxlength="90" placeholder="e.g. Main building"></label>
 <label>Date<input id="itemDate" type="date" required></label>
 <label>Short description<textarea id="itemDescription" maxlength="240" placeholder="Add identifying details, but don't include private information."></textarea></label>
+  
+<label>Item photo
+  <input id="itemPhoto" type="file" accept="image/*">
+</label>
+
 <button class="btn" type="submit">Submit report</button>
 </form><div class="notice">Demo only: this report stays on this device. It is not sent to college staff or other students.</div></div></div>
 <div class="modalback" id="loginModal">
@@ -98,6 +114,7 @@ function setMode(m){mode=m;document.getElementById('foundTab').classList.toggle(
 function showItems(m){setMode(m);document.querySelector('.section').scrollIntoView({behavior:'smooth'});document.getElementById('nav').classList.remove('open')}
 function searchItems(){document.getElementById('filterSearch').value=document.getElementById('heroSearch').value;document.getElementById('statusFilter').value=mode;renderItems();document.querySelector('.section').scrollIntoView({behavior:'smooth'})}
 
+
 function renderItems() {
   let q = (document.getElementById('filterSearch').value || '').toLowerCase();
   let cat = document.getElementById('categoryFilter').value;
@@ -112,7 +129,9 @@ function renderItems() {
   document.getElementById('items').innerHTML = filtered.length
     ? filtered.slice().reverse().map(x => `
       <article class="item">
-        <div class="photo">${x.icon || '◇'}</div>
+        ${x.image_url
+          ? `<img src="${esc(x.image_url)}" alt="${esc(x.name)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;">`
+          : `<div class="photo">${x.icon || '◇'}</div>`}
         <div class="itembody">
           <span class="tag ${x.type === 'Lost' ? 'lost' : ''}">${x.type.toUpperCase()}</span>
           <h3>${esc(x.name)}</h3>
@@ -129,6 +148,8 @@ function renderItems() {
     `).join('')
     : '<div class="empty">No matching reports yet. Try another search or add a report.</div>';
 }
+
+
   
 async function submitClaim(itemId) {
   const { data: { user } } = await finditDB.auth.getUser();
@@ -159,10 +180,12 @@ async function submitClaim(itemId) {
   alert("Your claim has been submitted!");
 }
 
+
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openReport(t){document.getElementById('reportType').value=t;document.getElementById('reportHeading').textContent=t==='Lost'?'Report a lost item':'Report a found item';document.getElementById('reportModal').classList.add('show')}
 function openLogin(){document.getElementById('loginModal').classList.add('show')}
 function closeModal(id){document.getElementById(id).classList.remove('show')}
+
 document.getElementById('reportForm').addEventListener('submit', async e => {
   e.preventDefault();
 
@@ -171,6 +194,42 @@ document.getElementById('reportForm').addEventListener('submit', async e => {
   if (!user) {
     alert("Please sign in first.");
     return;
+  }
+
+  const photo = document.getElementById('itemPhoto').files[0];
+  let imageUrl = null;
+
+  if (photo) {
+    if (!photo.type.startsWith('image/')) {
+      alert("Please select an image.");
+      return;
+    }
+
+    if (photo.size > 5 * 1024 * 1024) {
+      alert("Photo must be smaller than 5 MB.");
+      return;
+    }
+
+    const extension = photo.name.split('.').pop().toLowerCase();
+    const filePath = user.id + '/' + Date.now() + '.' + extension;
+
+    const { error: uploadError } = await finditDB.storage
+      .from('item-photos')
+      .upload(filePath, photo, {
+        contentType: photo.type,
+        upsert: false
+      });
+
+    if (uploadError) {
+      alert("Photo upload failed: " + uploadError.message);
+      return;
+    }
+
+    const { data: urlData } = finditDB.storage
+      .from('item-photos')
+      .getPublicUrl(filePath);
+
+    imageUrl = urlData.publicUrl;
   }
 
   const type = document.getElementById('reportType').value;
@@ -182,7 +241,8 @@ document.getElementById('reportForm').addEventListener('submit', async e => {
     location: document.getElementById('itemPlace').value.trim(),
     item_date: document.getElementById('itemDate').value,
     description: document.getElementById('itemDescription').value.trim(),
-    item_type: type.toLowerCase()
+    item_type: type.toLowerCase(),
+    image_url: imageUrl
   };
 
   const { data, error } = await finditDB
@@ -204,6 +264,7 @@ document.getElementById('reportForm').addEventListener('submit', async e => {
     place: data.location,
     date: data.item_date,
     description: data.description,
+    image_url: data.image_url,
     icon: data.item_type === 'lost' ? '⌕' : '◇'
   });
 
@@ -214,6 +275,7 @@ document.getElementById('reportForm').addEventListener('submit', async e => {
 
   alert("Your report has been shared successfully!");
 });
+
 document.getElementById('itemDate').value=new Date().toISOString().slice(0,10);renderItems();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -261,6 +323,7 @@ updateUserStatus();
     place: x.location,
     date: x.item_date,
     description: x.description,
+    image_url: x.image_url,
     icon: x.item_type === 'lost' ? '⌕' : '◇'
   }));
   }
@@ -297,61 +360,4 @@ loadSharedItems();
   }
 
   box.innerHTML = data.map(x => `
-    <article class="item">
-      <div class="itembody">
-        <span class="tag">${x.item_type.toUpperCase()}</span>
-        <h3>${esc(x.title)}</h3>
-        <p>${esc(x.description || "")}</p>
-        <div class="meta">${esc(x.category)} · ${esc(x.location)}</div>
-      </div>
-    </article>
-  `).join("");
-  }
-  loadMyReports();
-  async function signOutUser() {
-  const { error } = await finditDB.auth.signOut();
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  alert("Signed out successfully!");
-  location.reload();
-  }
-
-function toggleAuth() {
-  authMode = authMode === "signin" ? "signup" : "signin";
-
-  document.getElementById("authTitle").textContent =
-    authMode === "signup" ? "Create account" : "Sign in";
-
-  document.getElementById("authName").required =
-    authMode === "signup";
-
-  document.getElementById("authButton").textContent =
-    authMode === "signup" ? "Register" : "Sign in";
-}
-
-document.getElementById("authForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  const name = document.getElementById("authName").value.trim();
-
-  const message = document.getElementById("authMessage");
-  message.textContent = "Please wait...";
-
-  let result;
-
-  if (authMode === "signup") {
-    result = await finditDB.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: name }
-      }
-    });
-  } else {
-    result = await finditDB
+    <article class="it
