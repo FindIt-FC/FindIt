@@ -97,7 +97,68 @@ function save(){localStorage.setItem('findit_demo_items',JSON.stringify(items))}
 function setMode(m){mode=m;document.getElementById('foundTab').classList.toggle('active',m==='Found');document.getElementById('lostTab').classList.toggle('active',m==='Lost');document.getElementById('listTitle').textContent=m==='Found'?'Recently found':'Recently lost';document.getElementById('statusFilter').value=m;renderItems()}
 function showItems(m){setMode(m);document.querySelector('.section').scrollIntoView({behavior:'smooth'});document.getElementById('nav').classList.remove('open')}
 function searchItems(){document.getElementById('filterSearch').value=document.getElementById('heroSearch').value;document.getElementById('statusFilter').value=mode;renderItems();document.querySelector('.section').scrollIntoView({behavior:'smooth'})}
-function renderItems(){let q=(document.getElementById('filterSearch').value||'').toLowerCase(),cat=document.getElementById('categoryFilter').value,status=document.getElementById('statusFilter').value;let filtered=items.filter(x=>(!q||(x.name+' '+x.place+' '+x.description).toLowerCase().includes(q))&&(!cat||x.category===cat)&&(!status||x.type===status));document.getElementById('items').innerHTML=filtered.length?filtered.slice().reverse().map(x=>`<article class="item"><div class="photo">${x.icon||'◇'}</div><div class="itembody"><span class="tag ${x.type==='Lost'?'lost':''}">${x.type.toUpperCase()}</span><h3>${esc(x.name)}</h3><p>${esc(x.description||'No additional details provided.')}</p><div class="meta">${esc(x.category)} · ${esc(x.place)}<br>${esc(x.date)}</div></div></article>`).join(''):'<div class="empty">No matching reports yet. Try another search or add a report.</div>'}
+
+function renderItems() {
+  let q = (document.getElementById('filterSearch').value || '').toLowerCase();
+  let cat = document.getElementById('categoryFilter').value;
+  let status = document.getElementById('statusFilter').value;
+
+  let filtered = items.filter(x =>
+    (!q || (x.name + ' ' + x.place + ' ' + x.description).toLowerCase().includes(q)) &&
+    (!cat || x.category === cat) &&
+    (!status || x.type === status)
+  );
+
+  document.getElementById('items').innerHTML = filtered.length
+    ? filtered.slice().reverse().map(x => `
+      <article class="item">
+        <div class="photo">${x.icon || '◇'}</div>
+        <div class="itembody">
+          <span class="tag ${x.type === 'Lost' ? 'lost' : ''}">${x.type.toUpperCase()}</span>
+          <h3>${esc(x.name)}</h3>
+          <p>${esc(x.description || 'No additional details provided.')}</p>
+          <div class="meta">
+            ${esc(x.category)} · ${esc(x.place)}<br>
+            ${esc(x.date)}
+          </div>
+          ${x.type === 'Found'
+            ? `<button class="btn" onclick="submitClaim('${x.id}')">Claim item</button>`
+            : ''}
+        </div>
+      </article>
+    `).join('')
+    : '<div class="empty">No matching reports yet. Try another search or add a report.</div>';
+}
+  
+async function submitClaim(itemId) {
+  const { data: { user } } = await finditDB.auth.getUser();
+
+  if (!user) {
+    alert("Please sign in first.");
+    return;
+  }
+
+  const message = prompt("Describe why you believe this item belongs to you:");
+
+  if (!message || !message.trim()) return;
+
+  const { error } = await finditDB
+    .from("claims")
+    .insert({
+      item_id: itemId,
+      claimant_id: user.id,
+      message: message.trim(),
+      status: "pending"
+    });
+
+  if (error) {
+    alert("Claim failed: " + error.message);
+    return;
+  }
+
+  alert("Your claim has been submitted!");
+}
+
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openReport(t){document.getElementById('reportType').value=t;document.getElementById('reportHeading').textContent=t==='Lost'?'Report a lost item':'Report a found item';document.getElementById('reportModal').classList.add('show')}
 function openLogin(){document.getElementById('loginModal').classList.add('show')}
@@ -293,17 +354,4 @@ document.getElementById("authForm").addEventListener("submit", async e => {
       }
     });
   } else {
-    result = await finditDB.auth.signInWithPassword({
-      email,
-      password
-    });
-  }
-
-  message.textContent = result.error
-    ? result.error.message
-    : authMode === "signup"
-      ? "Registration successful! Check your email."
-      : "Signed in successfully!";
-
- });
-</script></body></html>
+    result = await finditDB
