@@ -39,6 +39,18 @@
 </div>
 <div class="grid" id="myReportsList"></div>
   <div id="adminClaimsSection" style="display:none;margin-top:35px">
+    <div id="superAdminPanel" style="display:none;margin-top:35px">
+  <div class="sectionhead">
+    <div>
+      <h2>Super Admin Management</h2>
+      <p>Manage and remove campus reports and claims.</p>
+    </div>
+  </div>
+
+  <div id="superAdminItems" class="grid">
+    <p>Loading reports...</p>
+  </div>
+    </div>
   <div class="sectionhead">
     <div>
       <h2>Admin Claims</h2>
@@ -49,7 +61,7 @@
     <p>Loading claims...</p>
   </div>
   </div>
-<div class="notice">Student project preview: reports are saved only in this browser on this device. Do not enter sensitive personal details. A shared college database and verified accounts still need to be connected before real campus use.</div>
+<div class="notice">FindIt is a campus lost-and-found platform. Reports are stored in a shared database so students can view and identify lost or found items. College verification and claim management help support responsible use. Please avoid sharing sensitive personal information.</div>
 </div></section>
 </main>
 <footer class="footer"><div class="wrap">© 2026 FindIt · Fergusson College, Pune <span style="float:right">A campus community project</span></div></footer>
@@ -66,7 +78,7 @@
 </label>
 
 <button class="btn" type="submit">Submit report</button>
-</form><div class="notice">Demo only: this report stays on this device. It is not sent to college staff or other students.</div></div></div>
+</form><div class="notice">Reports are shared through FindIt's campus database. Only eligible verified accounts can submit reports. Please avoid sharing sensitive personal information.</div></div></div>
 <div class="modalback" id="loginModal">
   <div class="modal">
     <div class="modalhead">
@@ -151,7 +163,27 @@ function renderItems() {
 
 
   
-async function submitClaim(itemId) {
+
+function submitClaim(itemId) {
+  currentClaimItemId = itemId;
+
+  document.getElementById("claimMessage").value = "";
+  document.getElementById("claimModal").style.display = "flex";
+}
+
+function closeClaimModal() {
+  document.getElementById("claimModal").style.display = "none";
+  currentClaimItemId = null;
+}
+
+async function confirmClaim() {
+  const message = document.getElementById("claimMessage").value.trim();
+
+  if (!message) {
+    alert("Please explain why this item belongs to you.");
+    return;
+  }
+
   const { data: { user } } = await finditDB.auth.getUser();
 
   if (!user) {
@@ -159,16 +191,12 @@ async function submitClaim(itemId) {
     return;
   }
 
-  const message = prompt("Describe why you believe this item belongs to you:");
-
-  if (!message || !message.trim()) return;
-
   const { error } = await finditDB
     .from("claims")
     .insert({
-      item_id: itemId,
+      item_id: currentClaimItemId,
       claimant_id: user.id,
-      message: message.trim(),
+      message: message,
       status: "pending"
     });
 
@@ -177,10 +205,55 @@ async function submitClaim(itemId) {
     return;
   }
 
-  alert("Your claim has been submitted!");
+  closeClaimModal();
+  showFinditToast(
+  "Claim submitted",
+  "Your claim has been sent successfully. Our team will review it."
+);
 }
 
+  
 
+function showFinditToast(title, message) {
+  const old = document.getElementById("finditToast");
+  if (old) old.remove();
+
+  const toast = document.createElement("div");
+  toast.id = "finditToast";
+
+  toast.innerHTML = `
+    <div style="font-size:22px;margin-right:13px;color:#102750">✓</div>
+    <div>
+      <div style="font-weight:700;color:#102750;font-size:15px">
+        ${title}
+      </div>
+      <div style="font-size:13px;color:#657084;margin-top:5px;line-height:1.5">
+        ${message}
+      </div>
+    </div>
+  `;
+
+  Object.assign(toast.style, {
+    position: "fixed",
+    bottom: "25px",
+    left: "50%",
+    transform: "translateX(-50%)",
+    width: "min(420px, calc(100% - 30px))",
+    background: "#fff",
+    border: "1px solid #e5e9f0",
+    borderLeft: "4px solid #102750",
+    borderRadius: "13px",
+    padding: "17px",
+    display: "flex",
+    alignItems: "center",
+    boxShadow: "0 12px 35px rgba(16,39,80,.15)",
+    zIndex: "10000"
+  });
+
+  document.body.appendChild(toast);
+
+  setTimeout(() => toast.remove(), 4000);
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openReport(t){document.getElementById('reportType').value=t;document.getElementById('reportHeading').textContent=t==='Lost'?'Report a lost item':'Report a found item';document.getElementById('reportModal').classList.add('show')}
 function openLogin(){document.getElementById('loginModal').classList.add('show')}
@@ -400,14 +473,13 @@ loadSharedItems();
     .select("role")
     .eq("id", user.id)
     .single();
-  alert("Your FindIt role: " + (profile?.role || "Not found"));
-  if (!profile || !["admin", "super_admin"].includes(profile.role)) return;
+    if (!profile || !["admin", "super_admin"].includes(profile.role)) return;
 
   section.style.display = "block";
   const { data: adminCheck, error: checkError } =
   await finditDB.rpc("is_findit_admin");
 
-alert("Database admin check: " + adminCheck);
+
   const { data, error } = await finditDB
     .from("claims")
     .select("id, item_id, claimant_id, message, status, created_at, items(title)")
@@ -443,7 +515,102 @@ alert("Database admin check: " + adminCheck);
   </article>
 `).join("");
 }
+async function loadSuperAdminPanel() {
+  const panel = document.getElementById("superAdminPanel");
+  const box = document.getElementById("superAdminItems");
 
+  const { data: { user } } = await finditDB.auth.getUser();
+  if (!user) return;
+
+  const { data: profile } = await finditDB
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (profile?.role !== "super_admin") return;
+
+  panel.style.display = "block";
+
+  const { data, error } = await finditDB
+    .from("items")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Unable to load reports: " + error.message;
+    return;
+  }
+
+  if (!data.length) {
+    box.textContent = "No reports available.";
+    return;
+  }
+
+  box.innerHTML = data.map(x => `
+    <article class="item">
+      <div class="itembody">
+        <span class="tag">${esc(x.item_type.toUpperCase())}</span>
+        <h3>${esc(x.title)}</h3>
+        <p>${esc(x.description || "")}</p>
+        <div class="meta">${esc(x.location)}</div>
+        <button
+  onclick="deleteFinditItem('${x.id}')"
+  style="
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    padding:12px 20px;
+    margin-top:16px;
+    background:#fff;
+    color:#b42318;
+    border:1px solid #e5b8b8;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.3px;
+    cursor:pointer;
+    transition:all .2s ease;
+    box-shadow:0 3px 10px rgba(16,27,49,.06);
+  ">
+  <span>✕</span>
+  Delete report
+</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+async function deleteFinditItem(itemId) {
+  if (!confirm("Delete this report and all claims linked to it?")) return;
+
+  const { error: claimError } = await finditDB
+    .from("claims")
+    .delete()
+    .eq("item_id", itemId);
+
+  if (claimError) {
+    alert("Could not delete linked claims: " + claimError.message);
+    return;
+  }
+
+  const { error } = await finditDB
+    .from("items")
+    .delete()
+    .eq("id", itemId);
+
+  if (error) {
+    alert("Delete failed: " + error.message);
+    return;
+  }
+
+  alert("Report and linked claims deleted.");
+  loadSuperAdminPanel();
+  loadAdminClaims();
+}
+
+loadSuperAdminPanel();
 loadAdminClaims();
   async function signOutUser() {
   const { error } = await finditDB.auth.signOut();
@@ -504,4 +671,109 @@ document.getElementById("authForm").addEventListener("submit", async e => {
       : "Signed in successfully!";
 
  });
-</script></body></html>
+</script>
+<div id="claimModal" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(10,25,50,.55);
+  z-index:9999;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+">
+  <div style="
+    background:white;
+    width:100%;
+    max-width:430px;
+    padding:26px;
+    border-radius:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.2);
+  ">
+    <h2 style="color:#102750;margin-top:0">Claim this item</h2>
+
+    <p style="color:#657084;font-size:14px;line-height:1.6">
+      Help us verify that this item belongs to you. Describe its identifying details.
+    </p>
+
+    <textarea id="claimMessage"
+      placeholder="Explain why you believe this item belongs to you..."
+      style="
+        width:100%;
+        min-height:120px;
+        padding:14px;
+        border:1px solid #dce2ed;
+        border-radius:10px;
+        box-sizing:border-box;
+        font:inherit;
+        resize:vertical;
+      "></textarea>
+
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button onclick="closeClaimModal()"
+        style="flex:1;padding:13px;border:1px solid #dce2ed;
+        background:white;border-radius:9px;font-weight:600">
+        Cancel
+      </button>
+
+      <button onclick="confirmClaim()"
+        style="flex:1;padding:13px;border:0;background:#102750;
+        color:white;border-radius:9px;font-weight:600">
+        Submit claim
+      </button>
+    </div>
+  </div>
+</div>
+<div id="claimModal" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(10,25,50,.55);
+  z-index:9999;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+">
+  <div style="
+    background:white;
+    width:100%;
+    max-width:430px;
+    padding:26px;
+    border-radius:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.2);
+  ">
+    <h2 style="color:#102750;margin-top:0">Claim this item</h2>
+
+    <p style="color:#657084;font-size:14px;line-height:1.6">
+      Help us verify that this item belongs to you. Describe its identifying details.
+    </p>
+
+    <textarea id="claimMessage"
+      placeholder="Explain why you believe this item belongs to you..."
+      style="
+        width:100%;
+        min-height:120px;
+        padding:14px;
+        border:1px solid #dce2ed;
+        border-radius:10px;
+        box-sizing:border-box;
+        font:inherit;
+        resize:vertical;
+      "></textarea>
+
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button onclick="closeClaimModal()"
+        style="flex:1;padding:13px;border:1px solid #dce2ed;
+        background:white;border-radius:9px;font-weight:600">
+        Cancel
+      </button>
+
+      <button onclick="confirmClaim()"
+        style="flex:1;padding:13px;border:0;background:#102750;
+        color:white;border-radius:9px;font-weight:600">
+        Submit claim
+      </button>
+    </div>
+  </div>
+</div>
+</body></html>
