@@ -131,7 +131,7 @@ Sign out
 {id:2,type:'Found',name:'Notebook',category:'Books & stationery',place:'Main building corridor',date:'2026-12-27',description:'Single ruled notebook with a dark cover.',icon:'▤'},
 {id:3,type:'Lost',name:'Wireless earbuds case',category:'Electronics',place:'College canteen',date:'2026-12-26',description:'Small charging case. Owner should verify identifying details.',icon:'◉'}
 ];
-let items=JSON.parse(localStorage.getItem('findit_demo_items')||'null')||starter;
+let items = [];
 let mode='Found';
 function save(){localStorage.setItem('findit_demo_items',JSON.stringify(items))}
 function setMode(m){mode=m;document.getElementById('foundTab').classList.toggle('active',m==='Found');document.getElementById('lostTab').classList.toggle('active',m==='Lost');document.getElementById('listTitle').textContent=m==='Found'?'Recently found':'Recently lost';document.getElementById('statusFilter').value=m;renderItems()}
@@ -397,22 +397,17 @@ updateUserStatus();
     return;
   }
 
-  if (data.length === 0) {
-  items = [...starter];
-} else {
-  items = data.map(x => ({
-    id: x.id,
-    type: x.item_type === 'lost' ? 'Lost' : 'Found',
-    name: x.title,
-    category: x.category,
-    place: x.location,
-    date: x.item_date,
-    description: x.description,
-    image_url: x.image_url,
-    icon: x.item_type === 'lost' ? '⌕' : '◇'
-  }));
-  }
-
+  items = (data || []).map(x => ({
+  id: x.id,
+  type: x.item_type === 'lost' ? 'Lost' : 'Found',
+  name: x.title,
+  category: x.category,
+  place: x.location,
+  date: x.item_date,
+  description: x.description,
+  image_url: x.image_url,
+  icon: x.item_type === 'lost' ? '⌕' : '◇'
+}));
   renderItems();
 }
 
