@@ -669,8 +669,108 @@ function showFinditToast(title, message) {
   }, 4500);
 }
 
+  
+function showFinditConfirm() {
+  return new Promise(resolve => {
+    const modal = document.createElement("div");
+
+    modal.style.cssText = `
+      position:fixed;
+      inset:0;
+      background:rgba(10,25,50,.58);
+      backdrop-filter:blur(5px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+      z-index:100001;
+    `;
+
+    modal.innerHTML = `
+      <div style="
+        background:white;
+        width:100%;
+        max-width:380px;
+        padding:28px;
+        border-radius:20px;
+        box-shadow:0 24px 70px rgba(0,0,0,.22);
+        font-family:inherit;
+      ">
+        <div style="
+          width:48px;
+          height:48px;
+          border-radius:14px;
+          background:#fff1f0;
+          color:#b42318;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          font-size:23px;
+          margin-bottom:20px;
+        ">✕</div>
+
+        <h2 style="
+          color:#102750;
+          font-size:21px;
+          margin:0 0 10px;
+        ">Delete this report?</h2>
+
+        <p style="
+          color:#657084;
+          font-size:14px;
+          line-height:1.7;
+          margin:0 0 25px;
+        ">
+          This will permanently remove the report
+          and all claims linked to it. This action
+          cannot be undone.
+        </p>
+
+        <div style="
+          display:flex;
+          gap:10px;
+        ">
+          <button id="finditCancel" style="
+            flex:1;
+            padding:13px;
+            border:1px solid #e5e9f0;
+            background:white;
+            color:#102750;
+            border-radius:10px;
+            font-weight:600;
+            cursor:pointer;
+          ">Cancel</button>
+
+          <button id="finditDelete" style="
+            flex:1;
+            padding:13px;
+            border:0;
+            background:#b42318;
+            color:white;
+            border-radius:10px;
+            font-weight:600;
+            cursor:pointer;
+          ">Delete report</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.querySelector("#finditCancel").onclick = () => {
+      modal.remove();
+      resolve(false);
+    };
+
+    modal.querySelector("#finditDelete").onclick = () => {
+      modal.remove();
+      resolve(true);
+    };
+  });
+}
+
 async function deleteFinditItem(itemId) {
-  if (!confirm("Delete this report and all claims linked to it?")) return;
+  if (!await showFinditConfirm()) return;
 
   const { error: claimError } = await finditDB
     .from("claims")
