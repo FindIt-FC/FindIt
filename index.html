@@ -360,4 +360,148 @@ loadSharedItems();
   }
 
   box.innerHTML = data.map(x => `
-    <article class="it
+    <article class="item">
+  ${x.image_url
+    ? `<img src="${esc(x.image_url)}" alt="${esc(x.title)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;">`
+    : ''}
+  <div class="itembody">
+        <span class="tag">${x.item_type.toUpperCase()}</span>
+        <h3>${esc(x.title)}</h3>
+        <p>${esc(x.description || "")}</p>
+        <div class="meta">${esc(x.category)} · ${esc(x.location)}</div>
+      </div>
+    </article>
+  `).join("");
+  }
+  loadMyReports();
+  async function updateClaim(claimId, newStatus) {
+  const { error } = await finditDB
+    .from("claims")
+    .update({ status: newStatus })
+    .eq("id", claimId);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Claim " + newStatus + " successfully!");
+  loadAdminClaims();
+  }
+  async function loadAdminClaims() {
+  const section = document.getElementById("adminClaimsSection");
+  const box = document.getElementById("adminClaimsList");
+
+  const { data: { user } } = await finditDB.auth.getUser();
+  if (!user) return;
+
+  const { data: profile } = await finditDB
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+  alert("Your FindIt role: " + (profile?.role || "Not found"));
+  if (!profile || !["admin", "super_admin"].includes(profile.role)) return;
+
+  section.style.display = "block";
+  const { data: adminCheck, error: checkError } =
+  await finditDB.rpc("is_findit_admin");
+
+alert("Database admin check: " + adminCheck);
+  const { data, error } = await finditDB
+    .from("claims")
+    .select("id, item_id, claimant_id, message, status, created_at, items(title)")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Unable to load claims: " + error.message;
+    return;
+  }
+
+  if (!data.length) {
+    box.textContent = "No claims submitted yet.";
+    return;
+  }
+
+  box.innerHTML = data.map(x => `
+  <article class="item">
+    <div class="itembody">
+      <span class="tag">${esc(x.status.toUpperCase())}</span>
+      <h3>Claim Request</h3>
+      <p>${esc(x.message)}</p>
+      <div class="meta">Claimant ID: ${esc(x.claimant_id)}</div>
+
+      ${x.status === "pending" ? `
+        <button class="btn" onclick="updateClaim('${x.id}','approved')">
+          Approve
+        </button>
+        <button class="btn" onclick="updateClaim('${x.id}','rejected')">
+          Reject
+        </button>
+      ` : ''}
+    </div>
+  </article>
+`).join("");
+}
+
+loadAdminClaims();
+  async function signOutUser() {
+  const { error } = await finditDB.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert("Signed out successfully!");
+  location.reload();
+  }
+
+function toggleAuth() {
+  authMode = authMode === "signin" ? "signup" : "signin";
+
+  document.getElementById("authTitle").textContent =
+    authMode === "signup" ? "Create account" : "Sign in";
+
+  document.getElementById("authName").required =
+    authMode === "signup";
+
+  document.getElementById("authButton").textContent =
+    authMode === "signup" ? "Register" : "Sign in";
+}
+
+document.getElementById("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const name = document.getElementById("authName").value.trim();
+
+  const message = document.getElementById("authMessage");
+  message.textContent = "Please wait...";
+
+  let result;
+
+  if (authMode === "signup") {
+    result = await finditDB.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name }
+      }
+    });
+  } else {
+    result = await finditDB.auth.signInWithPassword({
+      email,
+      password
+    });
+  }
+
+  message.textContent = result.error
+    ? result.error.message
+    : authMode === "signup"
+      ? "Registration successful! Check your email."
+      : "Signed in successfully!";
+
+ });
+</script></body></html>
