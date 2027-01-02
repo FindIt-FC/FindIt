@@ -927,6 +927,40 @@ main .hero .intro {
   }
 }
 
+  /* ===== FINDIT SCROLL REVEAL ANIMATION ===== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(25px);
+  transition:
+    opacity .7s ease,
+    transform .7s cubic-bezier(.2,.7,.2,1);
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.item.reveal:nth-child(2) {
+  transition-delay: .08s;
+}
+
+.item.reveal:nth-child(3) {
+  transition-delay: .16s;
+}
+
+.item.reveal:nth-child(4) {
+  transition-delay: .24s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
 </style>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 </head>
