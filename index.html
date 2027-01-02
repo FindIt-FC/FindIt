@@ -1127,243 +1127,35 @@ Sign out
     </button>
   </div>
 </div>
-<script>const starter=[
-{id:1,type:'Found',name:'Blue water bottle',category:'Other',place:'Near the library',date:'2026-12-28',description:'Blue reusable bottle. Please verify the brand and details when claiming.',icon:'♧'},
-{id:2,type:'Found',name:'Notebook',category:'Books & stationery',place:'Main building corridor',date:'2026-12-27',description:'Single ruled notebook with a dark cover.',icon:'▤'},
-{id:3,type:'Lost',name:'Wireless earbuds case',category:'Electronics',place:'College canteen',date:'2026-12-26',description:'Small charging case. Owner should verify identifying details.',icon:'◉'}
-];
-let items = [];
-let mode='Found';
-function save(){localStorage.setItem('findit_demo_items',JSON.stringify(items))}
-function setMode(m){mode=m;document.getElementById('foundTab').classList.toggle('active',m==='Found');document.getElementById('lostTab').classList.toggle('active',m==='Lost');document.getElementById('listTitle').textContent=m==='Found'?'Recently found':'Recently lost';document.getElementById('statusFilter').value=m;renderItems()}
-function showItems(m){setMode(m);document.querySelector('.section').scrollIntoView({behavior:'smooth'});document.getElementById('nav').classList.remove('open')}
-function searchItems(){document.getElementById('filterSearch').value=document.getElementById('heroSearch').value;document.getElementById('statusFilter').value=mode;renderItems();document.querySelector('.section').scrollIntoView({behavior:'smooth'})}
 
+  
+/* ===== FINDIT SCROLL REVEAL ===== */
 
-function renderItems() {
-  let q = (document.getElementById('filterSearch').value || '').toLowerCase();
-  let cat = document.getElementById('categoryFilter').value;
-  let status = document.getElementById('statusFilter').value;
-
-  let filtered = items.filter(x =>
-    (!q || (x.name + ' ' + x.place + ' ' + x.description).toLowerCase().includes(q)) &&
-    (!cat || x.category === cat) &&
-    (!status || x.type === status)
+document.addEventListener("DOMContentLoaded", () => {
+  const revealElements = document.querySelectorAll(
+    ".sectionhead, .filters, .item, .notice, .hero-content, .hero-visual"
   );
 
-  document.getElementById('items').innerHTML = filtered.length
-    ? filtered.slice().reverse().map(x => `
-      <article class="item">
-        ${x.image_url
-          ? `<img src="${esc(x.image_url)}" alt="${esc(x.name)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;">`
-          : `<div class="photo">${x.icon || '◇'}</div>`}
-        <div class="itembody">
-          <span class="tag ${x.type === 'Lost' ? 'lost' : ''}">${x.type.toUpperCase()}</span>
-          <h3>${esc(x.name)}</h3>
-          <p>${esc(x.description || 'No additional details provided.')}</p>
-          <div class="meta">
-            ${esc(x.category)} · ${esc(x.place)}<br>
-            ${esc(x.date)}
-          </div>
-          ${x.type === 'Found'
-            ? `<button class="btn" onclick="submitClaim('${x.id}')">Claim item</button>`
-            : ''}
-        </div>
-      </article>
-    `).join('')
-    : '<div class="empty">No matching reports yet. Try another search or add a report.</div>';
-}
+  revealElements.forEach(element => {
+    element.classList.add("reveal");
+  });
 
-
-  
-
-function submitClaim(itemId) {
-  currentClaimItemId = itemId;
-
-  document.getElementById("claimMessage").value = "";
-  document.getElementById("claimModal").style.display = "flex";
-}
-
-function closeClaimModal() {
-  document.getElementById("claimModal").style.display = "none";
-  currentClaimItemId = null;
-}
-
-async function confirmClaim() {
-  const message = document.getElementById("claimMessage").value.trim();
-
-  if (!message) {
-    alert("Please explain why this item belongs to you.");
-    return;
-  }
-
-  const { data: { user } } = await finditDB.auth.getUser();
-
-  if (!user) {
-    alert("Please sign in first.");
-    return;
-  }
-
-  const { error } = await finditDB
-    .from("claims")
-    .insert({
-      item_id: currentClaimItemId,
-      claimant_id: user.id,
-      message: message,
-      status: "pending"
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("revealed");
+        observer.unobserve(entry.target);
+      }
     });
-
-  if (error) {
-    alert("Claim failed: " + error.message);
-    return;
-  }
-
-  closeClaimModal();
-  showFinditToast(
-  "Claim submitted",
-  "Your claim has been sent successfully. Our team will review it."
-);
-}
-
-  
-
-function showFinditToast(title, message) {
-  const old = document.getElementById("finditToast");
-  if (old) old.remove();
-
-  const toast = document.createElement("div");
-  toast.id = "finditToast";
-
-  toast.innerHTML = `
-    <div style="font-size:22px;margin-right:13px;color:#102750">✓</div>
-    <div>
-      <div style="font-weight:700;color:#102750;font-size:15px">
-        ${title}
-      </div>
-      <div style="font-size:13px;color:#657084;margin-top:5px;line-height:1.5">
-        ${message}
-      </div>
-    </div>
-  `;
-
-  Object.assign(toast.style, {
-    position: "fixed",
-    bottom: "25px",
-    left: "50%",
-    transform: "translateX(-50%)",
-    width: "min(420px, calc(100% - 30px))",
-    background: "#fff",
-    border: "1px solid #e5e9f0",
-    borderLeft: "4px solid #102750",
-    borderRadius: "13px",
-    padding: "17px",
-    display: "flex",
-    alignItems: "center",
-    boxShadow: "0 12px 35px rgba(16,39,80,.15)",
-    zIndex: "10000"
+  }, {
+    threshold: 0.12
   });
 
-  document.body.appendChild(toast);
-
-  setTimeout(() => toast.remove(), 4000);
-}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function openReport(t){document.getElementById('reportType').value=t;document.getElementById('reportHeading').textContent=t==='Lost'?'Report a lost item':'Report a found item';document.getElementById('reportModal').classList.add('show')}
-function openLogin(){document.getElementById('loginModal').classList.add('show')}
-function closeModal(id){document.getElementById(id).classList.remove('show')}
-
-document.getElementById('reportForm').addEventListener('submit', async e => {
-  e.preventDefault();
-
-  const { data: { user } } = await finditDB.auth.getUser();
-
-  if (!user) {
-    alert("Please sign in first.");
-    return;
-  }
-
-  const photo = document.getElementById('itemPhoto').files[0];
-  let imageUrl = null;
-
-  if (photo) {
-    if (!photo.type.startsWith('image/')) {
-      alert("Please select an image.");
-      return;
-    }
-
-    if (photo.size > 5 * 1024 * 1024) {
-      alert("Photo must be smaller than 5 MB.");
-      return;
-    }
-
-    const extension = photo.name.split('.').pop().toLowerCase();
-    const filePath = user.id + '/' + Date.now() + '.' + extension;
-
-    const { error: uploadError } = await finditDB.storage
-      .from('item-photos')
-      .upload(filePath, photo, {
-        contentType: photo.type,
-        upsert: false
-      });
-
-    if (uploadError) {
-      alert("Photo upload failed: " + uploadError.message);
-      return;
-    }
-
-    const { data: urlData } = finditDB.storage
-      .from('item-photos')
-      .getPublicUrl(filePath);
-
-    imageUrl = urlData.publicUrl;
-  }
-
-  const type = document.getElementById('reportType').value;
-
-  const newItem = {
-    user_id: user.id,
-    title: document.getElementById('itemName').value.trim(),
-    category: document.getElementById('itemCategory').value,
-    location: document.getElementById('itemPlace').value.trim(),
-    item_date: document.getElementById('itemDate').value,
-    description: document.getElementById('itemDescription').value.trim(),
-    item_type: type.toLowerCase(),
-    image_url: imageUrl
-  };
-
-  const { data, error } = await finditDB
-    .from('items')
-    .insert(newItem)
-    .select()
-    .single();
-
-  if (error) {
-    alert("Report failed: " + error.message);
-    return;
-  }
-
-  items.push({
-    id: data.id,
-    type: data.item_type === 'lost' ? 'Lost' : 'Found',
-    name: data.title,
-    category: data.category,
-    place: data.location,
-    date: data.item_date,
-    description: data.description,
-    image_url: data.image_url,
-    icon: data.item_type === 'lost' ? '⌕' : '◇'
+  revealElements.forEach(element => {
+    observer.observe(element);
   });
-
-  save();
-  e.target.reset();
-  closeModal('reportModal');
-  renderItems();
-
-  alert("Your report has been shared successfully!");
 });
 
-document.getElementById('itemDate').value=new Date().toISOString().slice(0,10);renderItems();
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
