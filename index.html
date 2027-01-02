@@ -757,7 +757,6 @@ main .hero .intro {
 <button class="menu" onclick="document.getElementById('nav').classList.toggle('open')" aria-label="Open menu">☰</button>
 </header>
 <main>
-<section class="hero"><div class="wrap">
   
 <section class="hero">
   <div class="wrap hero-layout">
@@ -840,15 +839,6 @@ main .hero .intro {
   </div>
 </section>
 
-<div class="eyebrow"><span class="dot"></span> FERGUSSON COLLEGE, PUNE</div>
-<h1>Lost it on campus?<br><em>Someone found it.</em></h1>
-<p class="intro">FindIt is the college’s lost &amp; found board. Search what’s been handed in, report what you've lost, and get it back without sharing your number publicly.</p>
-<div class="searchbox">
-<div class="tabs"><button id="foundTab" class="active" onclick="setMode('Found')">Found</button><button id="lostTab" onclick="setMode('Lost')">Lost</button></div>
-<div class="searchrow"><input id="heroSearch" placeholder='Try “ID card”, “blue bottle”, “library”' onkeydown="if(event.key==='Enter')searchItems()"><button onclick="searchItems()">Search</button></div>
-</div>
-<div class="quick"><button onclick="openReport('Lost')">I lost something&nbsp; →</button><button onclick="openReport('Found')">I found something&nbsp; →</button></div>
-</div></section>
 <section class="section"><div class="wrap">
 <div class="sectionhead"><div><h2 id="listTitle">Recently found</h2><p>The latest reports from the campus.</p></div><button class="btn" onclick="openReport('Found')">＋ Add a report</button></div>
 <div class="filters"><input id="filterSearch" placeholder="Search items…" oninput="renderItems()"><select id="categoryFilter" onchange="renderItems()"><option value="">All categories</option><option>Electronics</option><option>ID Cards</option><option>Books & stationery</option><option>Bags & accessories</option><option>Clothing</option><option>Other</option></select><select id="statusFilter" onchange="renderItems()"><option value="">Lost & found</option><option>Found</option><option>Lost</option></select></div>
