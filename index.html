@@ -141,74 +141,7 @@
     transform: translateY(0);
   }
 }
-/* ===== FINDIT SCROLL REVEAL ===== */
 
-const revealStyle = document.createElement("style");
-
-revealStyle.textContent = `
-  .findit-reveal {
-    opacity: 0;
-    transform: translateY(25px);
-    transition: opacity .7s ease, transform .7s ease;
-  }
-
-  .findit-reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .findit-reveal {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-`;
-
-document.head.appendChild(revealStyle);
-
-if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, {
-    threshold: 0.12
-  });
-
-  function observeRevealElements(root) {
-    root.querySelectorAll(
-      ".sectionhead, .filters, .item"
-    ).forEach(element => {
-      if (
-        !element.classList.contains("findit-reveal") &&
-        !element.classList.contains("visible")
-      ) {
-        element.classList.add("findit-reveal");
-        revealObserver.observe(element);
-      }
-    });
-  }
-
-  observeRevealElements(document);
-
-  const revealMutationObserver = new MutationObserver(() => {
-    observeRevealElements(document);
-  });
-
-  const itemsContainer = document.getElementById("items");
-
-  if (itemsContainer) {
-    revealMutationObserver.observe(itemsContainer, {
-      childList: true,
-      subtree: true
-    });
-  }
-}
 
 /* =====================================
    FINDIT — PREMIUM VISUAL REDESIGN
@@ -1161,7 +1094,74 @@ Sign out
 </div>
 
   <script>
+/* ===== FINDIT SCROLL REVEAL ===== */
 
+const revealStyle = document.createElement("style");
+
+revealStyle.textContent = `
+  .findit-reveal {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+
+  .findit-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .findit-reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+`;
+
+document.head.appendChild(revealStyle);
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.12
+  });
+
+  function observeRevealElements(root) {
+    root.querySelectorAll(
+      ".sectionhead, .filters, .item"
+    ).forEach(element => {
+      if (
+        !element.classList.contains("findit-reveal") &&
+        !element.classList.contains("visible")
+      ) {
+        element.classList.add("findit-reveal");
+        revealObserver.observe(element);
+      }
+    });
+  }
+
+  observeRevealElements(document);
+
+  const revealMutationObserver = new MutationObserver(() => {
+    observeRevealElements(document);
+  });
+
+  const itemsContainer = document.getElementById("items");
+
+  if (itemsContainer) {
+    revealMutationObserver.observe(itemsContainer, {
+      childList: true,
+      subtree: true
+    });
+  }
+}
     </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
