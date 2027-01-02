@@ -212,6 +212,256 @@ if ("IntersectionObserver" in window) {
   }
 }
 
+/* =====================================
+   FINDIT — PREMIUM VISUAL REDESIGN
+===================================== */
+
+/* HERO — DEEP NAVY DESIGN */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 100px 0 85px;
+  background:
+    radial-gradient(ellipse at 85% 15%, #294b83 0%, transparent 38%),
+    radial-gradient(ellipse at 10% 100%, #1b3968 0%, transparent 40%),
+    linear-gradient(125deg, #091a36 0%, #102750 55%, #173765 100%);
+  color: #fff;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  border: 1px solid #ffffff13;
+  border-radius: 50%;
+  right: -130px;
+  top: -170px;
+  box-shadow:
+    0 0 0 45px #ffffff08,
+    0 0 0 95px #ffffff05;
+  animation: premiumOrbit 18s linear infinite;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  right: 10%;
+  bottom: -210px;
+  background: #8eafff;
+  filter: blur(110px);
+  opacity: .3;
+}
+
+@keyframes premiumOrbit {
+  to { transform: rotate(360deg); }
+}
+
+.hero .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.hero .eyebrow {
+  background: #ffffff0d;
+  border: 1px solid #ffffff28;
+  color: #d9e5ff;
+  backdrop-filter: blur(12px);
+}
+
+.hero .dot {
+  background: #8fb4ff;
+  box-shadow: 0 0 12px #8fb4ff;
+}
+
+.hero h1 {
+  color: #fff;
+  font-size: clamp(52px, 7.5vw, 88px);
+  line-height: 1.02;
+  letter-spacing: -3.5px;
+  max-width: 850px;
+  margin-top: 35px;
+}
+
+.hero h1 em {
+  color: #a9c6ff;
+  font-style: italic;
+}
+
+.hero .intro {
+  color: #c1cde0;
+  max-width: 650px;
+  font-size: 19px;
+}
+
+/* PREMIUM SEARCH PANEL */
+
+.hero .searchbox {
+  background: #fff;
+  border: 1px solid #ffffff80;
+  border-radius: 20px;
+  padding: 16px;
+  max-width: 790px;
+  box-shadow: 0 25px 75px #0004;
+}
+
+.hero .tabs {
+  background: #f0f3f8;
+}
+
+.hero .tabs button.active {
+  background: #fff;
+  color: #102750;
+  box-shadow: 0 3px 12px #10275018;
+}
+
+.hero .searchrow button {
+  background: #102750;
+  border-radius: 12px;
+  padding: 14px 30px;
+}
+
+.hero .quick button {
+  color: #dce8ff;
+  font-size: 14px;
+}
+
+.hero .quick button:hover {
+  color: #fff;
+}
+
+/* SECTION DESIGN */
+
+.section {
+  background: #f7f9fc;
+  padding: 75px 0 90px;
+}
+
+.sectionhead h2 {
+  color: #102750;
+  font-size: 38px;
+  letter-spacing: -.8px;
+}
+
+.sectionhead p {
+  color: #78859a;
+}
+
+/* FILTERS */
+
+.filters input,
+.filters select {
+  border: 1px solid #e0e6ef;
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px 15px;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.filters input:focus,
+.filters select:focus {
+  outline: none;
+  border-color: #7798d2;
+  box-shadow: 0 0 0 4px #dce8ff;
+}
+
+/* ITEM CARDS */
+
+.item {
+  border: 1px solid #e7ebf2;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 5px 18px #10275008;
+  transition: transform .35s ease,
+              box-shadow .35s ease,
+              border-color .35s ease;
+}
+
+.item:hover {
+  transform: translateY(-8px);
+  border-color: #c5d5f0;
+  box-shadow: 0 22px 45px #10275018;
+}
+
+.photo {
+  height: 185px;
+  background:
+    radial-gradient(circle at 50% 35%, #fff 0%, transparent 65%),
+    linear-gradient(135deg, #eaf0fa, #f6f8fc);
+  color: #526b94;
+}
+
+.itembody {
+  padding: 20px;
+}
+
+.item h3 {
+  color: #102750;
+  font-size: 19px;
+  letter-spacing: -.3px;
+}
+
+/* BUTTON FINISH */
+
+.btn {
+  border-radius: 12px;
+  padding: 14px 22px;
+  box-shadow: 0 5px 14px #10275018;
+}
+
+.btn:hover {
+  box-shadow: 0 10px 24px #10275030;
+}
+
+/* RESPONSIVE ADJUSTMENTS */
+
+@media(max-width:700px) {
+  .hero {
+    padding: 68px 0 55px;
+  }
+
+  .hero::before {
+    width: 300px;
+    height: 300px;
+    right: -170px;
+    top: -90px;
+  }
+
+  .hero h1 {
+    font-size: clamp(46px, 11vw, 65px);
+    letter-spacing: -2px;
+  }
+
+  .hero .intro {
+    font-size: 16px;
+  }
+
+  .section {
+    padding: 52px 0 65px;
+  }
+
+  .sectionhead h2 {
+    font-size: 32px;
+  }
+
+  .photo {
+    height: 175px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .hero::before {
+    animation: none;
+  }
+}
+
 </style>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 </head>
