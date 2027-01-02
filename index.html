@@ -1177,6 +1177,125 @@ const finditDB = supabase.createClient(
 );
 
 let authMode = "signin";
+  
+// ===== FINDIT CORE FUNCTIONS =====
+
+let items = [];
+let currentMode = "Found";
+let currentSearch = "";
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function renderItems() {
+  const box = document.getElementById("items");
+  const category = document.getElementById("categoryFilter").value;
+  const status = document.getElementById("statusFilter").value;
+  const search = (
+    currentSearch + " " +
+    document.getElementById("filterSearch").value
+  ).trim().toLowerCase();
+
+  const filtered = items.filter(item => {
+    const matchesMode = !status && item.type === currentMode;
+    const matchesStatus = status && item.type === status;
+    const matchesCategory = !category || item.category === category;
+
+    const text = [
+      item.name, item.category, item.place, item.description
+    ].join(" ").toLowerCase();
+
+    return (matchesMode || matchesStatus) &&
+      matchesCategory &&
+      (!search || text.includes(search));
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = '<div class="empty">No matching items found.</div>';
+    return;
+  }
+
+  box.innerHTML = filtered.map(item => `
+    <article class="item">
+      ${item.image_url
+        ? `<img src="${esc(item.image_url)}" alt="${esc(item.name)}"
+             style="width:100%;height:185px;object-fit:cover;">`
+        : `<div class="photo">${item.type === "Lost" ? "⌕" : "◇"}</div>`
+      }
+      <div class="itembody">
+        <span class="tag ${item.type === "Lost" ? "lost" : ""}">
+          ${esc(item.type)}
+        </span>
+        <h3>${esc(item.name)}</h3>
+        <p>${esc(item.description || "No description provided.")}</p>
+        <div class="meta">
+          ${esc(item.category)} · ${esc(item.place)}
+        </div>
+        <div class="meta">${esc(item.date || "")}</div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function showItems(type) {
+  currentMode = type;
+  document.getElementById("statusFilter").value = type;
+  document.getElementById("listTitle").textContent =
+    type === "Found" ? "Recently found" : "Recently lost";
+  renderItems();
+  document.querySelector(".section").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function setMode(type) {
+  currentMode = type;
+  currentSearch = "";
+
+  document.getElementById("heroSearch").value = "";
+  document.getElementById("foundTab").classList.toggle("active", type === "Found");
+  document.getElementById("lostTab").classList.toggle("active", type === "Lost");
+
+  document.getElementById("statusFilter").value = type;
+  document.getElementById("listTitle").textContent =
+    type === "Found" ? "Recently found" : "Recently lost";
+
+  renderItems();
+}
+
+function searchItems() {
+  currentSearch = document.getElementById("heroSearch").value.trim();
+  document.getElementById("statusFilter").value = currentMode;
+  renderItems();
+
+  document.querySelector(".section").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function openReport(type) {
+  document.getElementById("reportType").value = type;
+  document.getElementById("reportHeading").textContent =
+    type === "Lost" ? "Report a lost item" : "Report a found item";
+
+  document.getElementById("reportModal").classList.add("show");
+}
+
+function openLogin() {
+  document.getElementById("loginModal").classList.add("show");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+
   async function updateUserStatus() {
   const { data: { user } } = await finditDB.auth.getUser();
 
