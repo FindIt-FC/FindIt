@@ -1161,32 +1161,7 @@ Sign out
 </div>
 
   <script>
-/* ===== FINDIT SCROLL REVEAL ===== */
 
-document.addEventListener("DOMContentLoaded", () => {
-  const revealElements = document.querySelectorAll(
-    ".sectionhead, .filters, .item, .notice, .hero-content, .hero-visual"
-  );
-
-  revealElements.forEach(element => {
-    element.classList.add("reveal");
-  });
-
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("revealed");
-        observer.unobserve(entry.target);
-      }
-    });
-  }, {
-    threshold: 0.12
-  });
-
-  revealElements.forEach(element => {
-    observer.observe(element);
-  });
-});
     </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
