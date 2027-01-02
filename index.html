@@ -747,6 +747,186 @@ main .hero .intro {
 #filterSearch {
   display: none !important;
 }
+  
+/* =================================
+   FINDIT — PREMIUM NAVIGATION
+================================= */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 5%;
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(16, 39, 80, .09);
+  box-shadow: 0 5px 25px rgba(16, 39, 80, .045);
+  transition: background .3s ease, box-shadow .3s ease;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+}
+
+.brand .mark {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #102750, #294b83);
+  color: white;
+  font-size: 30px;
+  box-shadow: 0 6px 16px #10275030;
+  transition: transform .3s ease;
+}
+
+.brand:hover .mark {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.brand strong {
+  display: block;
+  color: #102750;
+  font-size: 21px;
+  letter-spacing: -.6px;
+}
+
+.brand small {
+  display: block;
+  color: #7c899d;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  margin-top: 2px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.nav button {
+  position: relative;
+  padding: 11px 15px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #34445f;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .25s ease,
+              color .25s ease,
+              transform .25s ease;
+}
+
+.nav button:not(.primary):hover {
+  background: #edf2fb;
+  color: #102750;
+  transform: translateY(-2px);
+}
+
+.nav button.primary {
+  margin-left: 9px;
+  padding: 12px 23px;
+  border-radius: 11px;
+  background: #102750;
+  color: white;
+  box-shadow: 0 5px 15px #10275025;
+}
+
+.nav button.primary:hover {
+  background: #294b83;
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px #10275035;
+}
+
+.menu {
+  border: none;
+  background: #edf2fb;
+  color: #102750;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 21px;
+  cursor: pointer;
+  transition: background .25s ease;
+}
+
+.menu:hover {
+  background: #dce7fa;
+}
+
+@media(max-width:800px) {
+  .top {
+    padding: 12px 5%;
+  }
+
+  .nav {
+    gap: 4px;
+  }
+
+  .nav button {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
+  .nav button.primary {
+    padding: 10px 14px;
+  }
+}
+
+@media(max-width:600px) {
+  .top {
+    flex-wrap: wrap;
+  }
+
+  .nav {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 15px;
+  }
+
+  .nav.open {
+    display: flex;
+    animation: navReveal .3s ease both;
+  }
+
+  .nav button {
+    text-align: left;
+    padding: 13px 15px;
+  }
+
+  .nav button.primary {
+    margin-left: 0;
+    text-align: center;
+  }
+
+  .menu {
+    display: block;
+  }
+}
+
+@keyframes navReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 </style>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 </head>
@@ -756,6 +936,31 @@ main .hero .intro {
 <nav class="nav" id="nav"><button onclick="showItems('Found')">Found items</button><button onclick="showItems('Lost')">Lost items</button><button onclick="openReport('Lost')">Report lost</button><button onclick="openReport('Found')">Report found</button><button class="primary" onclick="openLogin()">Sign in</button></nav>
 <button class="menu" onclick="document.getElementById('nav').classList.toggle('open')" aria-label="Open menu">☰</button>
 </header>
+  
+<header class="top">
+  <a class="brand" href="#" aria-label="FindIt home">
+    <span class="mark">⌕</span>
+    <span>
+      <strong>FindIt</strong>
+      <small>FERGUSSON COLLEGE</small>
+    </span>
+  </a>
+
+  <nav class="nav" id="nav">
+    <button onclick="showItems('Found')">Found items</button>
+    <button onclick="showItems('Lost')">Lost items</button>
+    <button onclick="openReport('Lost')">Report lost</button>
+    <button onclick="openReport('Found')">Report found</button>
+    <button class="primary" onclick="openLogin()">Sign in</button>
+  </nav>
+
+  <button class="menu"
+    onclick="document.getElementById('nav').classList.toggle('open')"
+    aria-label="Open menu">
+    ☰
+  </button>
+</header>
+
 <main>
   
 <section class="hero">
