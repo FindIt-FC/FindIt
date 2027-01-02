@@ -1778,98 +1778,19 @@ document.getElementById("authForm").addEventListener("submit", async e => {
       ? "Registration successful! Check your email."
       : "Signed in successfully!";
 
-  // ===== FINDIT REPORT SUBMISSION =====
-
-document.getElementById("reportForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const button = e.target.querySelector('button[type="submit"]');
-  const originalText = button.textContent;
-
-  button.disabled = true;
-  button.textContent = "Submitting...";
-
-  try {
-    const { data: { user }, error: userError } =
-      await finditDB.auth.getUser();
-
-    if (userError || !user) {
-      alert("Please sign in before submitting a report.");
-      openLogin();
-      return;
-    }
-
-    const type = document.getElementById("reportType").value;
-    const name = document.getElementById("itemName").value.trim();
-    const category = document.getElementById("itemCategory").value;
-    const place = document.getElementById("itemPlace").value.trim();
-    const date = document.getElementById("itemDate").value;
-    const description =
-      document.getElementById("itemDescription").value.trim();
-
-    const photo = document.getElementById("itemPhoto").files[0];
-
-    let imageUrl = null;
-
-    if (photo) {
-      if (!photo.type.startsWith("image/")) {
-        alert("Please select a valid image.");
-        return;
-      }
-
-      if (photo.size > 5 * 1024 * 1024) {
-        alert("Photo must be smaller than 5 MB.");
-        return;
-      }
-
-      const extension = photo.name.split(".").pop().toLowerCase();
-      const filePath = `${user.id}/${crypto.randomUUID()}.${extension}`;
-
-      const { error: uploadError } = await finditDB.storage
-        .from("item-photos")
-        .upload(filePath, photo);
-
-      if (uploadError) throw uploadError;
-
-      const { data: publicData } = finditDB.storage
-        .from("item-photos")
-        .getPublicUrl(filePath);
-
-      imageUrl = publicData.publicUrl;
-    }
-
-    const { error: insertError } = await finditDB
-      .from("items")
-      .insert({
-        item_type: type.toLowerCase(),
-        title: name,
-        category,
-        location: place,
-        item_date: date,
-        description,
-        image_url: imageUrl,
-        user_id: user.id
-      });
-
-    if (insertError) throw insertError;
-
-    alert("Your report was submitted successfully!");
-
-    e.target.reset();
-    closeModal("reportModal");
-
-    await loadSharedItems();
-    await loadMyReports();
-
-  } catch (error) {
-    console.error("Report submission failed:", error);
-    alert("Unable to submit report: " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = originalText;
-  }
-});
+ 
  });
+  // Authentication listener
+document.getElementById("authForm").addEventListener("submit", async e => {
+  // existing login code
+});
+
+// Report listener — separate from authentication
+document.getElementById("reportForm").addEventListener("submit", async e => {
+  // your report submission code
+});
+
+</script>
 </script>
 <div id="claimModal" style="
   display:none;
