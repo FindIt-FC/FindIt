@@ -1122,11 +1122,12 @@ revealStyle.textContent = `
 document.head.appendChild(revealStyle);
 
 if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(entries => {
+ const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add("visible");
-        revealObserver.unobserve(entry.target);
+      } else {
+        entry.target.classList.remove("visible");
       }
     });
   }, {
